@@ -107,7 +107,7 @@ export const advisoryTiers = {
 
 export const buildTiers = {
   title: "CTO-for-Hire (Build & Deploy)",
-  description: "End-to-end project execution. I build it, you own it.",
+  description: "We build your project from start to finish. You own the work.",
   note: "3-month minimum engagement. Deposit required before work begins.",
   tiers: [
     {

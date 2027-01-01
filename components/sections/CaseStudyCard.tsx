@@ -41,7 +41,7 @@ export function CaseStudyCard({
               <p>{caseStudy.problem}</p>
             </div>
             <div>
-              <h4>My implementation</h4>
+              <h4>How it works</h4>
               <p>{caseStudy.implementation}</p>
             </div>
             <div>

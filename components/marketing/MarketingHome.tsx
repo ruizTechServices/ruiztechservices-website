@@ -41,8 +41,8 @@ export function MarketingHome() {
             <em>solved.</em>
           </h1>
           <p className="hero-lede">
-            I’m Gio Ruiz. I fix websites, build web apps and set up AI workflows
-            for business owners and developers. In NYC, I also help with
+            We fix websites, build web apps and set up AI workflows for
+            business owners and developers. In NYC, we also help with
             computers, printers and Wi-Fi.
           </p>
           <div className="hero-actions">
@@ -70,7 +70,7 @@ export function MarketingHome() {
         <div className="wrap">
           <div className="section-heading">
             <h2>
-              How I can help<span>.</span>
+              How we can help<span>.</span>
             </h2>
             <Link className="text-link" href="/services">
               Services &amp; pricing <ArrowRight size={17} aria-hidden="true" />
@@ -96,20 +96,19 @@ export function MarketingHome() {
       </section>
       <section className="about-strip wrap">
         <div>
-          <p className="eyebrow">Behind the work</p>
+          <p className="eyebrow">About ruizTechServices</p>
           <h2>
-            Work directly with Gio<span>.</span>
+            How we work<span>.</span>
           </h2>
         </div>
         <div>
           <p>
-            I’m a Bronx-born developer and the founder of ruizTechServices. From
-            your first question to your next project, you’ll work with me. We’ll
-            agree on a price and a plan before I start. I can walk you through
-            the results in English or Spanish.
+            Tell us what’s getting in your way. We’ll explain your options so
+            you can approve the plan and price before we start. We can walk
+            you through the results in English or Spanish.
           </p>
           <Link href="/about_us" className="text-link">
-            More about me <ArrowRight size={17} aria-hidden="true" />
+            More about us <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
       </section>

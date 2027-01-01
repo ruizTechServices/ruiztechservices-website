@@ -29,7 +29,7 @@ export function Footer() {
           <nav aria-label="Footer navigation">
             <Link href="/services">Services &amp; pricing</Link>
             <Link href="/projects">Selected work</Link>
-            <Link href="/about_us">Meet Gio</Link>
+            <Link href="/about_us">About us</Link>
             <Link href="/contact">Contact</Link>
           </nav>
         </div>

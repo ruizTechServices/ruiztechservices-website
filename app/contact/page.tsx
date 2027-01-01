@@ -6,7 +6,7 @@ import styles from "@/components/forms/contact.module.css";
 
 export const metadata = pageMetadata(
   "Request tech help",
-  "Contact Gio Ruiz for Website Tech Rescue, local NYC tech help, web development or AI implementation. No account or payment required.",
+  "Contact ruizTechServices for Website Tech Rescue, local NYC tech help, web development or AI implementation. No account or payment required.",
   "/contact",
 );
 
@@ -43,11 +43,10 @@ export default async function ContactPage({
       <div className={`wrap ${styles.layout}`}>
         <header className={styles.intro}>
           <p className="eyebrow">Contact</p>
-          <h1>How can I help?</h1>
+          <h1>How can we help?</h1>
           <p>
-            I’m Gio Ruiz. Tell me what’s broken, what you’d like to build, or
-            where we left off. I’ll reply by email with next steps, pricing and
-            timing.
+            Tell us what’s broken, what you’d like to build or where we left
+            off. We’ll reply by email with next steps, pricing and timing.
           </p>
         </header>
         <ContactForm

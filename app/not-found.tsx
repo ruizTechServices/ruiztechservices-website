@@ -10,7 +10,7 @@ export default function NotFound() {
           to the right place.
         </h1>
         <p>
-          That page isn’t here. Explore the services or tell me what you need
+          That page isn’t here. Explore our services or tell us what you need
           help with.
         </p>
         <div className="hero-actions mt-6">

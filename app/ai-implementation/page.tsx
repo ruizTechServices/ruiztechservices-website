@@ -11,7 +11,7 @@ export default function AIImplementationPage() {
   return (
     <ServiceDetail
       id="ai-implementation"
-      description="Start with one task your team repeats. I connect AI to the tools you already use and build in a review step before anyone acts on the results."
+      description="Start with one task your team repeats. We connect AI to your existing tools and build in a human review step before anyone acts on the results."
       examples={[
         "Sort incoming requests and draft replies for your team to approve",
         "Search internal guides and show the sources behind an answer",
@@ -43,7 +43,7 @@ export default function AIImplementationPage() {
         ],
         [
           "How does pricing work?",
-          "I quote implementation separately from ongoing software or API usage. We’ll estimate recurring costs using the number and size of tasks you expect.",
+          "We quote implementation separately from ongoing software or API usage. We’ll estimate recurring costs based on the number and size of the tasks you expect.",
         ],
       ]}
       nextStep="Describe one repetitive task and the tools you use. Leave out confidential data."

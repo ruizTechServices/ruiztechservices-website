@@ -25,7 +25,7 @@ const messagePrompts: Record<Service, string> = {
   "tech-rescue":
     "Which page is affected? What should happen, and what happens instead?",
   "local-tech-help":
-    "What device or setup needs attention? Tell me what you’ve tried so far.",
+    "What device or setup needs attention? Tell us what you’ve tried so far.",
   "web-development":
     "What are you building, who will use it and what should they be able to do?",
   "ai-implementation":
@@ -122,18 +122,18 @@ export function ContactForm({
         <CheckCircle size={40} aria-hidden />
         <h2>Request received.</h2>
         <p>
-          Your request is saved for review. I’ll reply to{" "}
+          We’ve saved your request for review. We’ll reply to{" "}
           <strong>{email}</strong> to confirm the scope and timing before you
           book or pay.
         </p>
         {rescue && (
           <p>
-            I’ll check that I can reproduce the issue and agree on how we’ll
-            verify the fix before accepting the job.
+            Before we accept the job, we’ll check that we can reproduce the
+            issue and agree with you on how to verify the fix.
           </p>
         )}
         <Link href="/projects" className="text-link">
-          Explore my work <ArrowRight size={18} aria-hidden />
+          Explore our work <ArrowRight size={18} aria-hidden />
         </Link>
       </div>
     );

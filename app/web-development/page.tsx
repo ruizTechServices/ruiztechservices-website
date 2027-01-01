@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/content/site";
 
 export const metadata = pageMetadata(
   "Web Development",
-  "Custom business websites, web applications and integrations. Work directly with Gio Ruiz on design, development, testing and launch.",
+  "ruizTechServices designs, builds, tests and launches custom business websites, web applications and integrations. Request a project quote.",
   "/web-development",
 );
 
@@ -11,7 +11,7 @@ export default function WebDevelopmentPage() {
   return (
     <ServiceDetail
       id="web-development"
-      description="Give customers a clear path from browsing to booking. I build fast, mobile-friendly websites and custom apps, from a first landing page to a dashboard for your team."
+      description="Give customers a clear path from browsing to booking. We build fast, mobile-friendly websites and custom apps, from your first landing page to a dashboard for your team."
       examples={[
         "A service website with a quote form or booking flow",
         "A redesign that makes an existing site easier to use on mobile",
@@ -26,16 +26,16 @@ export default function WebDevelopmentPage() {
       ]}
       exampleProject={{
         href: "/projects#just-tools",
-        label: "See how I built Just Tools",
+        label: "See how Just Tools works",
       }}
       questions={[
         [
           "Can you work with my developer?",
-          "Yes. I can review your existing stack, agree on a focused feature and hand off code and tests for your team to review. My recent work uses React, Next.js, TypeScript and Supabase.",
+          "Yes. We can review your existing stack with your developer, agree on a specific feature and hand off code and tests for your team to review. Recent projects use React, Next.js, TypeScript and Supabase.",
         ],
         [
           "How much will it cost?",
-          "I quote each project based on the pages, features and integrations you need. I’ll flag recurring costs such as hosting and external tools before you commit.",
+          "We base your quote on the pages, features and integrations you need. We’ll point out recurring costs such as hosting and external tools before you commit.",
         ],
         [
           "What if I just need one bug fixed?",
@@ -43,7 +43,7 @@ export default function WebDevelopmentPage() {
         ],
         [
           "Can I come back for updates?",
-          "Yes. Send a follow-up with your project name and the change you have in mind. I’ll review it and quote the next piece of work.",
+          "Yes. Send us your project name and the change you have in mind. We’ll review your request and quote the update.",
         ],
       ]}
       nextStep="Share your current site, who it serves and the main action visitors should take."

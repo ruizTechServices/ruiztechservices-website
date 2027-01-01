@@ -10,16 +10,16 @@ const job = getJobBySlug("tech-rescue-sprint")!;
 const faqs = [
   [
     "What does $300 cover?",
-    "One accepted website blocker with one written success criterion. The examples on this page are alternatives, not a bundle. If the request is larger, I’ll explain that before you pay.",
+    "One accepted website issue. We’ll agree in writing on one way to verify the fix. Each example on this page is a separate job. If your request needs more work, we’ll explain why before you pay.",
   ],
   ["What falls outside the $300 scope?", job.exclusions.join(". ") + "."],
   [
     "When do I pay?",
-    "After I reproduce the issue, verify safe access and rollback, and you approve the written scope and delivery window. The full $300 payment comes before work begins.",
+    "First, we reproduce the issue and verify we can access the site safely and roll back the fix. Once we accept the request and you approve the written scope and delivery window, the full $300 is due before work begins.",
   ],
   [
     "Is my website eligible?",
-    "Send the website link and any platform or hosting details you know. Requests are reviewed for safe access, testing, and rollback before acceptance. Not every website or issue qualifies.",
+    "Send us the link and any platform or hosting details you know. Before accepting a request, we check that we can access your site safely, test the fix and undo it if needed. Not every website or issue qualifies.",
   ],
   [
     "How quickly will it be done?",
@@ -31,7 +31,7 @@ const faqs = [
   ],
   [
     "What if I need a new website?",
-    "A new website or larger development project needs a separate scope and quote. Choose the website project option on the inquiry form.",
+    "New websites and larger development projects need a separate scope and quote. Choose Web Development on the inquiry form.",
   ],
 ];
 export default function TechRescuePage() {

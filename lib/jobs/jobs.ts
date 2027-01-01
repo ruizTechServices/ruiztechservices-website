@@ -57,7 +57,7 @@ export const jobs: Job[] = [
     shortTitle: "Tech Rescue",
     headline: "One website blocker. Fixed for $300.",
     subheadline:
-      "A broken form, button, or mobile layout can keep a customer from reaching you. I review the issue and agree on a specific, testable fix before you pay.",
+      "A broken form, button or mobile layout can keep customers from reaching you. We’ll review the issue with you and agree on one specific, testable fix before you pay.",
     priceLabel: "$300 flat",
     depositLabel: "Full payment after your request is accepted",
     timelineLabel: "Delivery window agreed before payment",

@@ -2,56 +2,56 @@ import Link from "next/link";
 import { ClosingCta } from "@/components/marketing/ClosingCta";
 import { pageMetadata } from "@/lib/content/site";
 export const metadata = pageMetadata(
-  "Meet Gio Ruiz",
-  "Meet Luis Giovanni Ruiz, the Bronx-born founder of ruizTechServices LLC. Direct, practical tech help and web development in New York City.",
+  "About us",
+  "Learn how ruizTechServices helps NYC residents, businesses and developers with local tech support, website fixes, web development and AI workflows.",
   "/about_us",
 );
 export default function AboutPage() {
   return (
     <main className="marketing-page wrap">
       <header className="page-intro">
-        <p className="eyebrow">Luis Giovanni Ruiz / Founder & developer</p>
+        <p className="eyebrow">About ruizTechServices</p>
         <h1>
-          Call me Gio.
+          Tech help
           <br />
-          <em>Let’s make it work.</em>
+          <em>in plain language.</em>
         </h1>
         <p>
-          I’m a Bronx-born developer and the founder of ruizTechServices LLC. I
-          combine hands-on troubleshooting, web development, and
-          customer-service experience to help people get useful work done.
+          Whether a printer won’t connect or a booking form won’t submit,
+          ruizTechServices helps you find the problem and decide what to do
+          next. We also build websites, web apps and AI workflows.
         </p>
       </header>
       <div className="about-content">
         <section>
-          <h2>A direct working relationship.</h2>
+          <h2>What to expect.</h2>
           <p>
-            When you contact the business, you work with me. I review the
-            problem, explain the options, agree on the scope, and do the work. I
-            can help in English or Spanish.
+            Tell us what you’re trying to do and where you’re stuck. We can
+            talk through the options in English or Spanish. Together, we’ll
+            agree on the scope and price before work begins.
           </p>
           <p>
-            My recent local work has included an operating-system upgrade,
-            reconnecting a printer, and organizing a customer’s files. My web
-            projects include developer utilities, an interactive soundboard, and
-            an AI chat application.
+            Recent work in NYC includes upgrading an operating system,
+            reconnecting a printer and organizing a customer’s files. Our web
+            projects include developer tools, an interactive soundboard and
+            an AI chat app.
           </p>
           <Link href="/projects" className="text-link">
             Explore the projects and their code
           </Link>
         </section>
         <section>
-          <h2>Clear about what I can do.</h2>
+          <h2>How we check our work.</h2>
           <p>
-            I focus on work that can be defined, tested, and handed off clearly.
-            If a request needs a specialist or goes beyond my scope, I’ll say
-            so. I use AI tools in development and take responsibility for
-            reviewing and testing the work I deliver.
+            We agree on how to test the result and show you what changed. If
+            your request needs a specialist or falls outside our scope, we’ll
+            tell you. We use AI tools in development and take responsibility
+            for reviewing and testing the work we deliver.
           </p>
           <p>
             ruizTechServices LLC was formed in New York on September 7, 2024.
-            The business serves NYC residents and small businesses, with website
-            work handled remotely where appropriate.
+            We serve NYC residents and small businesses and handle website
+            projects remotely when appropriate.
           </p>
         </section>
       </div>

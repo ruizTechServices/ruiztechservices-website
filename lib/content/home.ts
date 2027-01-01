@@ -3,7 +3,7 @@
 
 export const heroContent = {
   headline: "Tech Advisory + On-Site NYC Support for Small Businesses",
-  subheadline: "I diagnose, fix, and build. Month-to-month. No fluff.",
+  subheadline: "We troubleshoot, fix and build. Month-to-month.",
   primaryCTA: {
     text: "Book a Tech Clarity Call",
     href: "/contact",
@@ -32,7 +32,7 @@ export const serviceBuckets = [
   {
     title: "Build & Deploy",
     description:
-      "Web apps, AI workflows, automations. I build it, you own it. From MVP to production-ready systems.",
+      "We build web apps, AI workflows and automations, from MVPs to production-ready systems. You own the work.",
     icon: "Rocket",
     href: "/pricing#build",
   },
@@ -52,7 +52,7 @@ export const howItWorks = {
       number: "2",
       title: "Plan & Scope",
       description:
-        "I send you a clear scope with pricing. You know exactly what you're getting before we start.",
+        "We send you a clear scope and price so you know what to expect before we start.",
     },
     {
       number: "3",
@@ -68,7 +68,7 @@ export const trustSignals = {
   points: [
     {
       title: "Direct help",
-      description: "You work with the person reviewing and fixing the issue.",
+      description: "We review the issue with you and explain how we’ll address it.",
     },
     {
       title: "NYC-Based",
@@ -76,11 +76,11 @@ export const trustSignals = {
     },
     {
       title: "Plain explanations",
-      description: "I explain what I found, what I fixed, and what still needs attention.",
+      description: "We explain what we found, what we fixed and what still needs attention.",
     },
     {
       title: "Clear scope",
-      description: "If the issue needs a specialist, replacement parts, or more time, I say so.",
+      description: "We’ll tell you if the issue needs a specialist, replacement parts or more time.",
     },
   ],
 };

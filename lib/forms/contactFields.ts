@@ -41,9 +41,9 @@ export const successMessage = {
   title: "Message Sent!",
   description: "Thank you for reaching out.",
   nextSteps: [
-    "I'll review your inquiry within 24 hours",
-    "If it's a fit, I'll send a brief questionnaire or schedule a clarity call",
-    "No response doesn't mean no—I'll follow up either way",
+    "We’ll review your inquiry within 24 hours",
+    "If it’s a fit, we’ll send a brief questionnaire or schedule a clarity call",
+    "We’ll follow up either way",
   ],
 };
 
@@ -54,5 +54,5 @@ export const formLabels = {
   supportType: "Preferred support type",
   urgency: "Urgency",
   budget: "Budget range (optional)",
-  message: "Tell me more",
+  message: "Tell us more",
 };

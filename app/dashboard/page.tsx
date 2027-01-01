@@ -77,11 +77,11 @@ export default async function DashboardPage() {
           <div className="grid gap-6">
             <section className="rounded-xl bg-[#191a18] p-6 text-white sm:p-8">
               <h2 className="text-2xl font-semibold tracking-tight">
-                Already working with Gio?
+                Already working with us?
               </h2>
               <p className="mt-3 mb-6 max-w-md leading-relaxed text-white/75">
-                Include your project name and what’s changed so Gio can pick up
-                where you left off.
+                Tell us your project name and what’s changed so we can pick up
+                where we left off.
               </p>
               <Link href="/contact?project=Project%20follow-up" className="cta">
                 Follow up on a project{" "}

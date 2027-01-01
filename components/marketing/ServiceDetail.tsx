@@ -60,7 +60,7 @@ export function ServiceDetail({
 
       <div className="scope-grid">
         {[
-          { title: "What I can help with", items: examples },
+          { title: "What we can help with", items: examples },
           { title: "What you get", items: deliverables },
         ].map(({ title, items }, index) => (
           <section key={title}>
@@ -96,7 +96,7 @@ export function ServiceDetail({
       </section>
       <section className="closing-cta">
         <div>
-          <h2>Tell me what you need.</h2>
+          <h2>Tell us what you need.</h2>
           <p>{nextStep}</p>
         </div>
         {requestLink}

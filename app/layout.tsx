@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.origin),
   title: { default: site.name, template: "%s | ruizTechServices|" },
   description:
-    "Website Tech Rescue, NYC tech help, web development and AI implementation with Gio Ruiz.",
+    "ruizTechServices offers Website Tech Rescue, local tech help in NYC, web development and AI implementation.",
 };
 
 export default function RootLayout({

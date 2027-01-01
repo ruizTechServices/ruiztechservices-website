@@ -23,7 +23,7 @@ export const caseStudies: CaseStudy[] = [
     problem:
       "Everyday development needs quick ways to format data, inspect text, and prepare prompts.",
     implementation:
-      "I develop a collection of browser utilities with processing logic separated from the interface. The JSON formatter validates and formats input locally, with dedicated regression tests.",
+      "Just Tools keeps the processing logic separate from the interface. The JSON formatter checks and formats data in your browser, with regression tests covering that logic.",
     demonstration:
       "Open the JSON formatter, paste an example, and format or minify it. Inspect the source to see how the tool logic is kept independent of the UI.",
     technologies: ["Next.js", "TypeScript", "Browser APIs", "Vitest"],
@@ -42,19 +42,19 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     id: "soundboard",
-    title: "Gio’s Soundboard",
+    title: "Interactive Soundboard",
     category: "Interactive web experience",
-    summary: "A playful interface with deliberate playback behavior.",
+    summary: "Find a clip, play it and save your favorites.",
     problem:
       "A sound collection needs fast discovery and predictable controls as people browse, play, and return.",
     implementation:
-      "Part of my personal portfolio, the soundboard combines search, category filters, and favorites with one audio player. Playback explicitly handles loading, pause, completion, and failure.",
+      "The soundboard pairs search, category filters and favorites with a single audio player. The player handles loading, pauses, playback errors and the end of each clip.",
     demonstration:
       "Find a clip, play it, and try the controls. Favorites and settings stay in that browser; shared links select a clip without starting audio automatically.",
-    technologies: ["React", "TypeScript", "Audio APIs", "Supabase portfolio"],
+    technologies: ["React", "TypeScript", "Audio APIs", "Supabase (portfolio site)"],
     image: {
       src: "/projects/soundboard.webp",
-      alt: "Gio’s soundboard with searchable sound pads, category filters, favorites, and an audio player.",
+      alt: "Interactive soundboard with searchable sound pads, category filters, favorites and an audio player.",
       width: 1153,
       height: 795,
     },
@@ -73,7 +73,7 @@ export const caseStudies: CaseStudy[] = [
     problem:
       "An AI chat application must connect model selection and streaming with the user’s access and usage allowance.",
     implementation:
-      "I develop Nucleus as an owned AI chat project. The chat route verifies the user, checks allowed models, reserves usage before generation, and settles usage around the response. Billing is handled separately through signed Stripe webhooks.",
+      "Nucleus verifies the user and checks which models they can access. The chat route reserves usage before generating a reply and settles it as part of the response. Signed Stripe webhooks handle billing separately.",
     demonstration:
       "Read the chat route to follow authentication, model access, and usage accounting. This walkthrough describes the implementation; it is not a claim that every model or paid tier is currently available.",
     technologies: ["Next.js", "Supabase", "Streaming", "Stripe"],
