@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Brand } from "@/components/main/Brand";
 import { site } from "@/lib/content/site";
+import { services } from "@/lib/content/services";
 
 export function Footer() {
   return (
@@ -12,16 +13,24 @@ export function Footer() {
               <Brand />
             </Link>
             <p>
-              Practical tech help. Thoughtful web development.
+              New York City &amp; remote
               <br />
-              Based in New York City.
+              English &amp; Español
             </p>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
           </div>
+          <nav aria-label="Services">
+            {services.map(({ id, title, href }) => (
+              <Link key={id} href={href}>
+                {title}
+              </Link>
+            ))}
+          </nav>
           <nav aria-label="Footer navigation">
-            <Link href="/tech-rescue-sprint">Website Tech Rescue</Link>
-            <Link href="/local-tech-help">Local tech help</Link>
-            <Link href="/projects">Projects & code</Link>
-            <a href={`mailto:${site.email}`}>Email Gio</a>
+            <Link href="/services">Services &amp; pricing</Link>
+            <Link href="/projects">Selected work</Link>
+            <Link href="/about_us">Meet Gio</Link>
+            <Link href="/contact">Contact</Link>
           </nav>
         </div>
         <div className="footer-bottom">
@@ -31,7 +40,6 @@ export function Footer() {
           <div>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
-            <Link href="/contact">Contact</Link>
           </div>
         </div>
       </div>

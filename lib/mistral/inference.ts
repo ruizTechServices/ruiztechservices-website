@@ -2,6 +2,10 @@ import { Mistral } from '@mistralai/mistralai';
 
 import { env } from '@/lib/env';
 
+// Follow-up for the internal assistant: this module, mistral/embeddings and
+// openai/client initialize at import time during Next route collection. Missing
+// provider keys can therefore block a build even without chat traffic. Move
+// client construction to first use and test absent keys in that separate task.
 const apiKey = env.MISTRAL_API_KEY;
 
 if (!apiKey) throw new Error('Missing MISTRAL_API_KEY in environment');

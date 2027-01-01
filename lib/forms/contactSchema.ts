@@ -13,6 +13,7 @@ const contactFields = z.object({
     "tech-rescue",
     "local-tech-help",
     "web-development",
+    "ai-implementation",
     "general",
   ]),
   message: z

@@ -10,7 +10,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { CircleUserRound } from "lucide-react";
 
 interface LoginModalProps {
   open: boolean;
@@ -52,7 +52,10 @@ export function LoginModal({
     try {
       await onGoogleSignIn();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Sign in failed. Please try again.";
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Sign in failed. Please try again.";
       setError(message);
     } finally {
       setLoading(false);
@@ -64,9 +67,9 @@ export function LoginModal({
       {showTrigger && (
         <div>
           <DialogTrigger asChild>
-            <Button ref={triggerRef} variant="outline">
-              Login
-            </Button>
+            <button ref={triggerRef} type="button" className="sign-in">
+              <CircleUserRound size={18} aria-hidden="true" /> Sign in
+            </button>
           </DialogTrigger>
         </div>
       )}
@@ -82,18 +85,26 @@ export function LoginModal({
         }}
       >
         <DialogHeader>
-          <DialogTitle>Login</DialogTitle>
+          <DialogTitle>Welcome back</DialogTitle>
           <DialogDescription>
-            Sign in to your ruizTechServices account.
+            Sign in to open your dashboard. You can also request help without an
+            account.
           </DialogDescription>
         </DialogHeader>
         <div className="py-4 space-y-3">
           {error && (
-            <p className="text-sm text-red-600">{error}</p>
+            <p role="alert" className="text-sm text-red-700">
+              {error}
+            </p>
           )}
-          <Button className="w-full" onClick={handleSignIn} disabled={loading}>
+          <button
+            type="button"
+            className="cta w-full"
+            onClick={handleSignIn}
+            disabled={loading}
+          >
             {loading ? "Redirecting…" : "Continue with Google"}
-          </Button>
+          </button>
         </div>
       </DialogContent>
     </Dialog>

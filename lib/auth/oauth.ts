@@ -48,5 +48,13 @@ export async function signOut() {
   if (error) {
     throw error;
   }
-  window.location.reload();
+  if (
+    ["/admin", "/dashboard"].some((prefix) =>
+      window.location.pathname.startsWith(prefix),
+    )
+  ) {
+    window.location.assign("/");
+  } else {
+    window.location.reload();
+  }
 }

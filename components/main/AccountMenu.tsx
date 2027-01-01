@@ -1,10 +1,9 @@
-// components/navbar.tsx
 "use client";
 
 import { useState, useEffect, useCallback, type RefObject } from "react";
-import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { CircleUserRound, LogOut } from "lucide-react";
 import { LoginModal } from "@/components/main/LoginModal";
 import { signInWithGoogleOAuth, signOut } from "@/lib/auth/oauth";
 import { useAuth } from "@/hooks/use-auth";
@@ -26,11 +25,15 @@ export function AccountMenu({
   const { user, loading } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     const error = searchParams.get("auth_error");
     const errorDescription = searchParams.get("auth_error_description");
+    if (loading || mobile) return;
+    if (user && error === "forbidden") {
+      router.replace("/dashboard");
+      return;
+    }
 
     if (error) {
       const message = errorDescription || error;
@@ -42,7 +45,7 @@ export function AccountMenu({
       url.searchParams.delete("auth_error_description");
       router.replace(url.pathname + url.search, { scroll: false });
     }
-  }, [searchParams, router]);
+  }, [searchParams, router, user, loading, mobile]);
 
   const checkAdminRole = useCallback(async (userId: string) => {
     setCheckingRole(true);
@@ -78,82 +81,43 @@ export function AccountMenu({
     }
   };
 
-  const renderAuthControls = (mobile: boolean) => {
-    if (loading) {
-      return (
-        <Button variant="outline" disabled className={mobile ? "w-full" : ""}>
-          Loading...
-        </Button>
-      );
-    }
-
-    if (user) {
-      return (
-        <div
-          className={`flex ${mobile ? "flex-col gap-3 w-full" : "items-center gap-2"}`}
+  const className = mobile ? "mobile-account" : "desktop-account";
+  if (loading)
+    return (
+      <span className={className + " account-placeholder"} aria-hidden="true" />
+    );
+  if (user) {
+    return (
+      <div className={className}>
+        <Link href={isAdmin ? "/admin" : "/dashboard"} onClick={onNavigate}>
+          <CircleUserRound size={18} aria-hidden="true" />
+          {checkingRole ? "Account" : isAdmin ? "Admin" : "Dashboard"}
+        </Link>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          aria-label="Sign out"
+          title="Sign out"
         >
-          <span className="text-sm text-gray-600 dark:text-gray-400 truncate max-w-[150px] min-w-0">
-            {user.email}
-          </span>
-          {checkingRole ? (
-            <Button
-              variant="outline"
-              disabled
-              className={mobile ? "w-full" : ""}
-            >
-              Checking...
-            </Button>
-          ) : isAdmin ? (
-            <Button
-              asChild
-              variant="outline"
-              className={mobile ? "w-full" : ""}
-            >
-              <Link href="/admin" onClick={onNavigate}>
-                Admin
-              </Link>
-            </Button>
-          ) : (
-            <Button
-              asChild
-              variant="outline"
-              className={mobile ? "w-full" : ""}
-            >
-              <Link href="/dashboard" onClick={onNavigate}>
-                Dashboard
-              </Link>
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            onClick={handleSignOut}
-            className={mobile ? "w-full" : ""}
-          >
-            Logout
-          </Button>
-        </div>
-      );
-    }
-
-    return null;
-  };
+          <LogOut size={17} aria-hidden="true" />
+          {mobile && "Sign out"}
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <>
-      {renderAuthControls(mobile)}
-      {!user && (
-        <LoginModal
-          open={isLoginModalOpen}
-          onOpenChange={setIsLoginModalOpen}
-          onGoogleSignIn={() => {
-            const nextFromParams = searchParams.get("next");
-            return signInWithGoogleOAuth(nextFromParams || pathname);
-          }}
-          initialError={authError}
-          showTrigger={!loading}
-          fallbackFocusRef={fallbackFocusRef}
-        />
-      )}
-    </>
+    <div className={className}>
+      <LoginModal
+        open={isLoginModalOpen}
+        onOpenChange={setIsLoginModalOpen}
+        onGoogleSignIn={() =>
+          signInWithGoogleOAuth(searchParams.get("next") || "/dashboard")
+        }
+        initialError={authError}
+        showTrigger
+        fallbackFocusRef={fallbackFocusRef}
+      />
+    </div>
   );
 }

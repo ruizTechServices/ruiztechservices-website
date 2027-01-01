@@ -5,15 +5,11 @@ export function ClosingCta() {
   return (
     <section className="closing-cta">
       <div>
-        <p className="eyebrow">Let’s get it working</p>
-        <h2>What’s getting in your way?</h2>
-        <p>
-          Tell me what you need. I’ll review the fit and explain the next step.
-        </p>
+        <h2>What can I help you with?</h2>
+        <p>Tell me about a new project or follow up on a previous one.</p>
       </div>
-      <Link href="/contact" className="cta cta-light">
-        Tell me about it
-        <ArrowRight size={18} aria-hidden="true" />
+      <Link href="/contact" className="cta">
+        Get in touch <ArrowRight size={18} aria-hidden="true" />
       </Link>
     </section>
   );

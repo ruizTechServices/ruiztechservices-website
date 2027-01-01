@@ -1,39 +1,40 @@
 import { ServiceCards } from "@/components/marketing/ServiceCards";
 import { ClosingCta } from "@/components/marketing/ClosingCta";
 import { pageMetadata } from "@/lib/content/site";
+
 export const metadata = pageMetadata(
   "Services & pricing",
-  "Website Tech Rescue for $300, local computer and printer help in NYC, and scoped web development. Choose the service that fits your problem.",
+  "Compare Website Tech Rescue for $300, local tech help in New York City, web development and AI implementation with Gio Ruiz.",
   "/services",
 );
+
 export default function ServicesPage() {
   return (
     <main className="marketing-page wrap">
       <header className="page-intro">
-        <p className="eyebrow">Services & pricing</p>
+        <p className="eyebrow">New York City &amp; remote</p>
         <h1>
-          Start with what
-          <br />
-          <em>needs to work.</em>
+          Services &amp; pricing<em>.</em>
         </h1>
         <p>
-          A clear problem, a realistic scope, and work you can understand.
-          Choose the path that fits your situation.
+          Choose a service to see examples, what’s included and how to get
+          started. I’ll confirm the scope and cost before you commit.
         </p>
       </header>
-      <ServiceCards />
+      <ServiceCards withPricing />
       <section className="section prose-section">
-        <h2>Clear expectations before work begins.</h2>
+        <h2>
+          How quotes work<span>.</span>
+        </h2>
         <p>
-          Tech Rescue is a fixed-price service for one pre-qualified website
-          blocker. It is not a full site rebuild or an unlimited list of
-          repairs. Local support and new development have their own written
-          scope and quote.
+          Website Tech Rescue covers one qualifying website issue for $300. I’ll
+          confirm that I can reproduce it, test the fix and roll it back safely.
+          You approve the scope and delivery window before payment.
         </p>
         <p>
-          If the problem needs a specialist, replacement hardware, or work
-          outside the agreed scope, I’ll explain that before you commit to
-          additional work.
+          For local visits, web development and AI projects, I’ll review your
+          request and send a separate quote. If you’ve worked with me before,
+          include your project name so we can pick up where we left off.
         </p>
       </section>
       <ClosingCta />

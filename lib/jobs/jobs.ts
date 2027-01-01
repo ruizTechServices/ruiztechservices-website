@@ -1,14 +1,5 @@
-// lib/jobs/jobs.ts
-// Centralized, static configuration for ruizTechServices' active paid service jobs.
-//
-// This file is the single source of truth for public service/job data:
-//   - The homepage (app/page.tsx) uses active jobs for secondary service cards.
-//   - The public navbar (components/main/navbar.tsx) builds its links from here.
-//   - Each job landing page (e.g. app/tech-rescue-sprint/page.tsx) renders from here.
-//
-// To launch a new service, add a new entry to the `jobs` array with status
-// "active". The navbar gains a link automatically and the homepage can show it
-// as a secondary service card.
+// Terms for fixed-price jobs. The public site lists all four services
+// in lib/content/services.ts and reuses this job for the $300 scope.
 
 export type JobStatus = "active" | "draft" | "hidden" | "archived";
 

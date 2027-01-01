@@ -8,6 +8,10 @@ import { DEFAULT_MODEL, DEFAULT_STORE_LOGS } from '../constants';
  * @param {object} [options] - Optional config like model, tools, image input
  * @returns {Promise<string>} - The output_text from the OpenAI response
  */
+// Follow-up for internal inference: ESLint reports three obsolete no-explicit-any
+// suppressions in this module. Replace the broad request, tool and response
+// types with the SDK types and check both streaming and non-streaming callers
+// before removing the directives. Keep this separate from website intake.
 export interface OpenAIResponseOptions {
   model?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

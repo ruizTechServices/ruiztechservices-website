@@ -1,82 +1,44 @@
-import Link from "next/link";
-import { ArrowRight, Monitor, Printer, Wifi, FolderOpen } from "lucide-react";
-import { ClosingCta } from "@/components/marketing/ClosingCta";
+import { ServiceDetail } from "@/components/marketing/ServiceDetail";
 import { pageMetadata } from "@/lib/content/site";
+
 export const metadata = pageMetadata(
-  "Computer & printer help in NYC",
-  "Local help with computer setup, printer connections, Wi-Fi, software updates, and file organization for NYC homes and small businesses. Request a quote from Gio.",
+  "Local Tech Help in NYC",
+  "Get hands-on help with computer setup, printers, Wi-Fi, software updates and files for NYC homes and small businesses. Request a quote from Gio Ruiz.",
   "/local-tech-help",
 );
-const problems = [
-  {
-    icon: Monitor,
-    title: "Computer & device setup",
-    text: "Set up a device, review a software issue, or work through an operating-system update when the hardware supports it.",
-  },
-  {
-    icon: Printer,
-    title: "Printer connections",
-    text: "Troubleshoot a printer that isn’t showing up, connection settings, or the path from your device to a test print.",
-  },
-  {
-    icon: Wifi,
-    title: "Wi-Fi & everyday troubleshooting",
-    text: "Work through connection problems and device settings. Provider outages and specialist network work may need a different path.",
-  },
-  {
-    icon: FolderOpen,
-    title: "Files & everyday maintenance",
-    text: "Organize files around how you use them, explain backup options, and help make day-to-day computer use less frustrating.",
-  },
-];
+
 export default function LocalTechHelpPage() {
   return (
-    <main className="marketing-page wrap">
-      <header className="page-intro">
-        <p className="eyebrow">For NYC homes & small businesses</p>
-        <h1>
-          Technology should
-          <br />
-          <em>make your day easier.</em>
-        </h1>
-        <p>
-          Computer trouble, a printer that won’t connect, or a device you need
-          set up? Get practical help and a plain-English explanation.
-        </p>
-        <Link href="/contact?service=local-tech-help" className="cta">
-          Request local tech help
-          <ArrowRight size={18} aria-hidden="true" />
-        </Link>
-      </header>
-      <div className="local-grid">
-        {problems.map(({ icon: Icon, ...problem }) => (
-          <article className="service-card" key={problem.title}>
-            <Icon className="service-icon" aria-hidden="true" />
-            <h2>{problem.title}</h2>
-            <p>{problem.text}</p>
-          </article>
-        ))}
-      </div>
-      <section className="section prose-section">
-        <p className="eyebrow">Before a visit</p>
-        <h2>
-          Tell me the device, the issue,
-          <br />
-          and your neighborhood.
-        </h2>
-        <p>
-          I review the issue and confirm whether I can help, where the work will
-          happen, the price, and availability. A request does not reserve a
-          visit.
-        </p>
-        <p>
-          Keep a backup of important files. Don’t send passwords or private
-          documents in the inquiry. Physical hardware repair, specialist data
-          recovery, and work beyond basic troubleshooting need separate review.
-        </p>
-      </section>
-      <ClosingCta />
-      <div className="section-spacer" />
-    </main>
+    <ServiceDetail
+      id="local-tech-help"
+      description="Printer offline again? New laptop still in the box? I help NYC households and small businesses get everyday devices working and explain each step in English or Spanish."
+      examples={[
+        "Set up a computer or install a supported software update",
+        "Reconnect a printer and run a test print from your device",
+        "Troubleshoot Wi-Fi and device connection settings",
+        "Organize files and review backup options",
+      ]}
+      deliverables={[
+        "A review of your device, the issue and your neighborhood",
+        "Confirmation of price, location and availability before booking",
+        "Hands-on troubleshooting and a check of the result with you",
+        "Steps you can follow next time, or advice on when to bring in a specialist",
+      ]}
+      questions={[
+        [
+          "Can you come to my home or business?",
+          "I review on-site requests in New York City. Share your neighborhood or borough first. I’ll confirm travel, availability and cost with you before we book.",
+        ],
+        [
+          "What should I prepare?",
+          "Keep the device, charger and any relevant accessories handy. Back up important files first. You can sign in yourself during the visit. Never put passwords or private documents in the form.",
+        ],
+        [
+          "Do you repair damaged hardware?",
+          "I focus on setup and troubleshooting. Physical repairs, specialist data recovery, network installation and provider outages may require another specialist. I’ll flag this during review.",
+        ],
+      ]}
+      nextStep="Include your device, what’s going wrong and your NYC neighborhood."
+    />
   );
 }

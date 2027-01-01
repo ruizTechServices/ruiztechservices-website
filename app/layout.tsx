@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/main/navbar";
 import { Footer } from "@/components/main/footer";
@@ -7,21 +7,25 @@ import { SiteAnalytics } from "@/components/marketing/SiteAnalytics";
 import { site } from "@/lib/content/site";
 import type { Metadata } from "next";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "./fonts/geist-latin.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono-latin.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.origin),
   title: { default: site.name, template: "%s | ruizTechServices|" },
   description:
-    "Website fixes, practical NYC tech help, and web development with Gio Ruiz.",
+    "Website Tech Rescue, NYC tech help, web development and AI implementation with Gio Ruiz.",
 };
 
 export default function RootLayout({
@@ -35,7 +39,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="antialiased">
+      <body className="font-sans antialiased">
         <Providers>
           <a className="skip-link" href="#main-content">
             Skip to content

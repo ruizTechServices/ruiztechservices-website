@@ -1,35 +1,23 @@
-import Link from "next/link";
+import { ArrowUpRight, Languages, Mail, MapPin } from "lucide-react";
 import { site } from "@/lib/content/site";
+import styles from "@/components/forms/contact.module.css";
+
 export function ContactInfo() {
   return (
-    <aside className="contact-info">
-      <p className="eyebrow">You’ll work directly with Gio</p>
-      <h2>
-        A clear next step.
-        <br />
-        No sales maze.
-      </h2>
+    <aside className={styles.details} aria-label="Contact details">
+      <a href={`mailto:${site.email}`}>
+        <Mail aria-hidden size={19} />
+        {site.email}
+        <ArrowUpRight aria-hidden size={16} />
+      </a>
       <p>
-        Website Tech Rescue is $300 for one accepted blocker. Local tech help
-        and new builds are quoted separately after review.
+        <MapPin aria-hidden size={19} />
+        New York City · On-site &amp; remote
       </p>
-      <ol>
-        <li>I review your request and ask for any missing context.</li>
-        <li>We agree on what can be done, the price, and the timing.</li>
-        <li>Work starts after acceptance and the agreed payment.</li>
-      </ol>
-      <div className="contact-details">
-        <h3>Email</h3>
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-        <h3>Based in New York City</h3>
-        <p>
-          Local visits by arrangement. Website work can be remote. English &
-          Español.
-        </p>
-      </div>
-      <Link href="/tech-rescue-sprint" className="text-link">
-        Read the $300 Tech Rescue scope
-      </Link>
+      <p>
+        <Languages aria-hidden size={19} />
+        English &amp; Español
+      </p>
     </aside>
   );
 }

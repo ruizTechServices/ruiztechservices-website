@@ -34,7 +34,10 @@ export const ChatbotPanel: React.FC = () => {
     onChatCreated: (id) => setSelectedChatId(id)
   });
 
-  // Update selectedChatId if activeChatId changes internally (though we control it mostly via prop now)
+  // Follow-up for internal chat: the effect reads selectedChatId but only runs
+  // on activeChatId changes. Before changing those dependencies, test selecting
+  // a second conversation while the old one is loading, starting a new chat
+  // and closing it on mobile. A stale active ID could undo a user selection.
   useEffect(() => {
     if (activeChatId && activeChatId !== selectedChatId) {
         setSelectedChatId(activeChatId);

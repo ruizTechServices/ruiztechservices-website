@@ -1,10 +1,10 @@
 "use client";
+import { services } from "@/lib/content/services";
 import { Analytics } from "@vercel/analytics/next";
 const publicPaths = new Set([
   "/",
   "/services",
-  "/tech-rescue-sprint",
-  "/local-tech-help",
+  ...services.map((service) => service.href),
   "/projects",
   "/about_us",
   "/contact",

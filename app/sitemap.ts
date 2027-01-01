@@ -1,11 +1,11 @@
+import { services } from "@/lib/content/services";
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/content/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
     "/services",
-    "/tech-rescue-sprint",
-    "/local-tech-help",
+    ...services.map((service) => service.href),
     "/projects",
     "/about_us",
     "/contact",

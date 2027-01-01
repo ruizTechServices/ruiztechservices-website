@@ -22,9 +22,10 @@ function load(file, stubs = {}) {
   return output.exports;
 }
 const schema = load("lib/forms/contactSchema.ts");
+const site = load("lib/content/site.ts");
 const email = load("lib/forms/contactEmail.ts", {
   "./contactSchema": schema,
-  "@/lib/content/site": load("lib/content/site.ts"),
+  "@/lib/content/site": site,
 });
 const valid = {
   name: "Test Visitor",
@@ -69,26 +70,38 @@ for (const [name, changes] of [
 }
 
 test("validated email keeps normalized details, request context, and special characters", () => {
-  const result = email.prepareContactEmail(form({
-    name: "  Test Visitor  ",
-    email: "Visitor@Example.COM",
-    source: "just-tools",
-    message: "The form fails with an ampersand & a question mark? Please check.",
-  }));
+  const result = email.prepareContactEmail(
+    form({
+      name: "  Test Visitor  ",
+      email: "Visitor@Example.COM",
+      source: "just-tools",
+      message:
+        "The form fails with an ampersand & a question mark? Please check.",
+    }),
+  );
   assert.equal(result.success, true);
   const url = new URL(result.href);
   assert.equal(url.protocol, "mailto:");
   assert.equal(url.pathname, "service_team@ruiztechservices.com");
   assert.equal(url.searchParams.get("subject"), "Website inquiry: tech-rescue");
   assert.equal(url.searchParams.get("body"), result.body);
-  assert.match(result.body, /^Name: Test Visitor\nReply to: visitor@example.com\n/);
-  assert.match(result.body, /Inquiry context: just-tools\n\nThe form fails with an ampersand & a question mark\?/);
+  assert.match(
+    result.body,
+    /^Name: Test Visitor\nReply to: visitor@example.com\n/,
+  );
+  assert.match(
+    result.body,
+    /Inquiry context: just-tools\n\nThe form fails with an ampersand & a question mark\?/,
+  );
 });
 
 test("email submission for local support does not require a website", () => {
-  assert.equal(email.prepareContactEmail(
-    form({ service: "local-tech-help", websiteUrl: "" }),
-  ).success, true);
+  assert.equal(
+    email.prepareContactEmail(
+      form({ service: "local-tech-help", websiteUrl: "" }),
+    ).success,
+    true,
+  );
 });
 
 test("normalizes names/email and keeps inquiry context", () => {
@@ -116,7 +129,7 @@ test("local support does not require a website", () =>
   ));
 
 function contactActions(error) {
-  let writes = 0;
+  const submissions = [];
   const module = load("lib/actions/contact.ts", {
     "@/lib/supabase": {
       supabase: {
@@ -124,7 +137,7 @@ function contactActions(error) {
           assert.equal(table, "contact_submissions");
           return {
             insert(row) {
-              writes++;
+              submissions.push(row);
               assert.equal(row.status, "new");
               return { abortSignal: async () => ({ error }) };
             },
@@ -140,8 +153,47 @@ function contactActions(error) {
       },
     },
   });
-  return { module, writes: () => writes };
+  return { module, submissions, writes: () => submissions.length };
 }
+for (const [service, details] of [
+  ["tech-rescue", { websiteUrl: valid.websiteUrl, platform: "Vercel" }],
+  ["local-tech-help", { location: "Fordham, Bronx" }],
+  ["web-development", { platform: "Next.js" }],
+  ["ai-implementation", { platform: "Gmail, Sheets" }],
+  ["general", {}],
+]) {
+  test(`${service} is available and retains its details in the inbox and email`, async () => {
+    assert.ok(site.serviceOptions.some((option) => option.value === service));
+    const data = form({
+      service,
+      websiteUrl: undefined,
+      ...details,
+      source: "Follow-up",
+      timing: "Weekdays",
+      email: "Visitor@Example.com",
+    });
+    const actions = contactActions(null);
+    const result = await actions.module.submitContactForm({}, data);
+    assert.equal(result.success, true);
+    assert.equal(actions.writes(), 1);
+    const [row] = actions.submissions;
+    assert.equal(row.name, valid.name);
+    assert.equal(row.email, valid.email);
+    assert.ok(row.message.endsWith(`--- REQUEST ---\n${valid.message}`));
+
+    const draft = email.prepareContactEmail(data);
+    assert.equal(draft.success, true);
+    for (const body of [row.message, draft.body]) {
+      assert.ok(body.includes(`Service: ${service}\n`));
+      assert.ok(body.includes("Inquiry context: Follow-up"));
+      assert.ok(body.includes("Weekdays"));
+      assert.ok(body.includes(valid.message));
+      for (const detail of Object.values(details))
+        assert.ok(body.includes(detail));
+    }
+  });
+}
+
 test("invalid requests never reach the database", async () => {
   const actions = contactActions(null);
   const result = await actions.module.submitContactForm(

@@ -6,6 +6,10 @@ import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { Badge } from '@/components/ui/badge';
 import { Coins, Loader2 } from 'lucide-react';
 
+// Follow-up for legacy billing: a failed lookup leaves credits null and can
+// display a zero balance. The inquiry database has no user_credits table.
+// Verify the billing project, membership mapping and read policy before
+// re-enabling billing, then distinguish unavailable balances from real zeros.
 export function BalanceBadge() {
     const { user } = useAuth();
     const [credits, setCredits] = useState<number | null>(null);

@@ -1,59 +1,57 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useFormStatus } from "react-dom";
 import Link from "next/link";
-import { CheckCircle, AlertCircle, ArrowRight, Mail } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  AlertCircle,
+  ArrowRight,
+  CheckCircle,
+  ChevronDown,
+  Copy,
+  Mail,
+} from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { submitContactForm } from "@/lib/actions/contact";
 import { serviceOptions, site } from "@/lib/content/site";
 import {
   contactEmailDraft,
   prepareContactEmail,
 } from "@/lib/forms/contactEmail";
+import type { ContactInput } from "@/lib/forms/contactSchema";
+import styles from "./contact.module.css";
 
-function SubmitButton({ byEmail }: { byEmail: boolean }) {
-  const { pending } = useFormStatus();
-  return (
-    <Button className="cta w-full" type="submit" disabled={pending}>
-      {pending
-        ? "Sending your request…"
-        : byEmail
-          ? "Continue in email"
-          : "Send request for review"}
-      <ArrowRight size={18} aria-hidden="true" />
-    </Button>
-  );
-}
+type Service = ContactInput["service"];
+const messagePrompts: Record<Service, string> = {
+  "tech-rescue":
+    "Which page is affected? What should happen, and what happens instead?",
+  "local-tech-help":
+    "What device or setup needs attention? Tell me what you’ve tried so far.",
+  "web-development":
+    "What are you building, who will use it and what should they be able to do?",
+  "ai-implementation":
+    "Describe a task you repeat, the tools involved and what you’d like AI to do.",
+  general: "What would you like to fix, build or follow up on?",
+};
 
 export function ContactForm({
   initialService = "general",
   source = "",
   backendAvailable = true,
 }: {
-  initialService?: string;
+  initialService?: Service;
   source?: string;
   backendAvailable?: boolean;
 }) {
-  const [state, action] = useActionState(submitContactForm, {});
+  const [state, action, pending] = useActionState(submitContactForm, {});
   const [service, setService] = useState(initialService);
   const [values, setValues] = useState({
-    name: "",
-    email: "",
+    name: undefined as string | undefined,
+    email: undefined as string | undefined,
     message: "",
     websiteUrl: "",
     location: "",
     platform: "",
+    tools: "",
     timing: "",
   });
   const [consent, setConsent] = useState(false);
@@ -61,258 +59,310 @@ export function ContactForm({
   const [emailError, setEmailError] = useState("");
   const update = (key: keyof typeof values, value: string) =>
     setValues((current) => ({ ...current, [key]: value }));
-  const websiteService =
-    service === "tech-rescue" || service === "web-development";
+
+  // Session details are editable suggestions. Never overwrite a visitor’s
+  // changes, including an intentionally cleared field, as auth finishes loading.
+  const { user } = useAuth();
+  const accountName =
+    user?.user_metadata?.full_name ?? user?.user_metadata?.name;
+  const name =
+    values.name ?? (typeof accountName === "string" ? accountName : "");
+  const email = values.email ?? user?.email ?? "";
+
+  const followUp = source === "Project follow-up";
+  const billing = source === "Account and billing";
+  const rescue = service === "tech-rescue";
+  const website = rescue || service === "web-development";
+  const local = service === "local-tech-help";
+  const ai = service === "ai-implementation";
+
+  const prompt =
+    service === "general" && followUp
+      ? "Which project did we work on, and what would you like to change?"
+      : service === "general" && billing
+        ? "What do you need help with on your account?"
+        : messagePrompts[service];
+
+  // Keep each service’s draft while switching, but send only the visible fields.
   const { body: emailBody, href: emailHref } = contactEmailDraft({
-    ...values,
+    name,
+    email,
     service,
     source,
+    message: values.message,
+    timing: values.timing,
+    websiteUrl: website ? values.websiteUrl : "",
+    location: local ? values.location : "",
+    platform: ai ? values.tools : website ? values.platform : "",
   });
   const error = emailError || state.error;
 
-  if (state.success)
+  function openDraft(formData: FormData) {
+    const result = prepareContactEmail(formData);
+    if (!result.success) {
+      setEmailError(result.error);
+      return;
+    }
+    setEmailError("");
+    window.location.href = result.href;
+  }
+
+  async function copyRequest() {
+    try {
+      await navigator.clipboard.writeText(emailBody);
+      setCopyStatus(`Copied. Paste it into an email to ${site.email}.`);
+    } catch {
+      setCopyStatus(`Copy your message from the form and email ${site.email}.`);
+    }
+  }
+
+  if (state.success) {
     return (
-      <div className="form-panel form-success" role="status">
-        <CheckCircle size={36} aria-hidden="true" />
+      <div className={`${styles.panel} ${styles.success}`} role="status">
+        <CheckCircle size={40} aria-hidden />
         <h2>Request received.</h2>
         <p>
-          Your request is saved for Gio to review. This is an inquiry, not a
-          confirmed booking or accepted Tech Rescue job.
+          Your request is saved for review. I’ll reply to{" "}
+          <strong>{email}</strong> to confirm the scope and timing before you
+          book or pay.
         </p>
-        <p>
-          For a website fix, I’ll review the issue and agree on scope, timing,
-          and the success criterion with you before payment.
-        </p>
+        {rescue && (
+          <p>
+            I’ll check that I can reproduce the issue and agree on how we’ll
+            verify the fix before accepting the job.
+          </p>
+        )}
         <Link href="/projects" className="text-link">
-          Explore the projects while you’re here
-          <ArrowRight size={18} aria-hidden="true" />
+          Explore my work <ArrowRight size={18} aria-hidden />
         </Link>
       </div>
     );
+  }
 
   return (
-    <div className="form-panel">
-      <h2>Tell me what you need.</h2>
-      <p className="form-intro">
+    <section className={styles.panel} aria-labelledby="request-title">
+      <h2 id="request-title">
+        {followUp
+          ? "Project follow-up"
+          : billing
+            ? "Account and billing"
+            : "Your request"}
+      </h2>
+      <p className={styles.subtitle}>
         {backendAvailable
-          ? "No account or payment needed to send a request."
-          : "Fill in the details, then continue in your email app. Review the prepared message and press Send there."}
+          ? "No account or payment needed."
+          : "Online submission is unavailable. Review the draft in your email app and press Send there."}
       </p>
-      <form
-        action={backendAvailable ? action : undefined}
-        onSubmit={(event) => {
-          if (!backendAvailable) {
-            event.preventDefault();
-            const result = prepareContactEmail(new FormData(event.currentTarget));
-            if (!result.success) {
-              setEmailError(result.error);
-              return;
-            }
-            setEmailError("");
-            window.location.href = result.href;
-          }
-        }}
-        className="space-y-5"
-      >
-        <div className="form-row">
-          <div className="field">
-            <Label htmlFor="name">Your name</Label>
-            <Input
-              id="name"
-              name="name"
-              autoComplete="name"
-              required
-              minLength={2}
-              maxLength={100}
-              value={values.name}
-              onChange={(e) => update("name", e.target.value)}
-            />
+      <form action={backendAvailable ? action : openDraft} aria-busy={pending}>
+        <fieldset disabled={pending} className={styles.fields}>
+          <div className={styles.field}>
+            <label htmlFor="service">Service</label>
+            <div className={styles.select}>
+              <select
+                id="service"
+                name="service"
+                value={service}
+                onChange={(event) => setService(event.target.value as Service)}
+                required
+              >
+                {serviceOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={18} aria-hidden />
+            </div>
+            {rescue && (
+              <p className={styles.hint}>
+                $300 for one accepted website issue.{" "}
+                <Link href="/tech-rescue-sprint" target="_blank">
+                  See what’s covered
+                </Link>
+              </p>
+            )}
           </div>
-          <div className="field">
-            <Label htmlFor="email">Email address</Label>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={254}
-              value={values.email}
-              onChange={(e) => update("email", e.target.value)}
-            />
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label htmlFor="name">Your name</label>
+              <input
+                id="name"
+                name="name"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={100}
+                value={name}
+                onChange={(e) => update("name", e.target.value)}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="email">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(e) => update("email", e.target.value)}
+              />
+            </div>
           </div>
-        </div>
-        <div className="field">
-          <Label htmlFor="service">What can I help with?</Label>
-          <Select
-            name="service"
-            value={service}
-            onValueChange={setService}
-            required
-          >
-            <SelectTrigger id="service" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {serviceOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {websiteService && (
-          <>
-            <div className="field">
-              <Label htmlFor="websiteUrl">
-                Website link{" "}
-                {service === "tech-rescue" ? "" : "(if you have one)"}
-              </Label>
-              <Input
+          {website && (
+            <div className={styles.field}>
+              <label htmlFor="websiteUrl">
+                Website link {!rescue && <span>(optional)</span>}
+              </label>
+              <input
                 id="websiteUrl"
                 name="websiteUrl"
                 type="url"
                 autoComplete="url"
-                placeholder="https://your-website.com"
-                required={service === "tech-rescue"}
+                placeholder="https://example.com"
+                required={rescue}
                 maxLength={500}
                 value={values.websiteUrl}
                 onChange={(e) => update("websiteUrl", e.target.value)}
               />
             </div>
-            <div className="field">
-              <Label htmlFor="platform">
-                Platform, hosting, or repository (optional)
-              </Label>
-              <Input
-                id="platform"
-                name="platform"
-                maxLength={250}
-                placeholder="Tell me what you know — ‘not sure’ is fine"
-                value={values.platform}
-                onChange={(e) => update("platform", e.target.value)}
+          )}
+          <div className={styles.row}>
+            {(website || ai) && (
+              <div className={styles.field}>
+                <label htmlFor="platform">
+                  {ai ? "Current tools" : "Platform or host"}{" "}
+                  <span>(optional)</span>
+                </label>
+                <input
+                  id="platform"
+                  name="platform"
+                  maxLength={250}
+                  placeholder={
+                    ai ? "Gmail, Excel, Slack…" : "WordPress, Vercel…"
+                  }
+                  value={ai ? values.tools : values.platform}
+                  onChange={(e) =>
+                    update(ai ? "tools" : "platform", e.target.value)
+                  }
+                />
+              </div>
+            )}
+            {local && (
+              <div className={styles.field}>
+                <label htmlFor="location">
+                  Neighborhood or borough <span>(optional)</span>
+                </label>
+                <input
+                  id="location"
+                  name="location"
+                  placeholder="Fordham, Bronx"
+                  maxLength={150}
+                  value={values.location}
+                  onChange={(e) => update("location", e.target.value)}
+                  aria-describedby="location-help"
+                />
+                <p id="location-help" className={styles.hint}>
+                  No street address needed.
+                </p>
+              </div>
+            )}
+            <div className={styles.field}>
+              <label htmlFor="timing">
+                Preferred timing <span>(optional)</span>
+              </label>
+              <input
+                id="timing"
+                name="timing"
+                maxLength={150}
+                placeholder="Any deadline or preferred day?"
+                value={values.timing}
+                onChange={(e) => update("timing", e.target.value)}
               />
             </div>
-          </>
-        )}
-        {service === "local-tech-help" && (
-          <div className="field">
-            <Label htmlFor="location">Neighborhood or borough</Label>
-            <Input
-              id="location"
-              name="location"
-              placeholder="For example: Fordham, Bronx"
-              maxLength={150}
-              value={values.location}
-              onChange={(e) => update("location", e.target.value)}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="message">
+              Your message <span>(at least 20 characters)</span>
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              required
+              minLength={20}
+              maxLength={5000}
+              rows={4}
+              value={values.message}
+              onChange={(e) => update("message", e.target.value)}
+              placeholder={prompt}
+              aria-describedby="message-help"
             />
-            <p className="field-hint">
-              A neighborhood is enough for now. No street address needed.
+            <p id="message-help" className={styles.hint}>
+              Leave out passwords, payment details and private customer data.
             </p>
           </div>
-        )}
-        <div className="field">
-          <Label htmlFor="message">What’s the problem or goal?</Label>
-          <Textarea
-            id="message"
-            name="message"
-            required
-            minLength={20}
-            maxLength={5000}
-            rows={5}
-            value={values.message}
-            onChange={(e) => update("message", e.target.value)}
-            placeholder="What should happen? What happens instead? Include your device or affected page, and what you’ve tried."
-            aria-describedby="message-help"
-          />
-          <p id="message-help" className="field-hint">
-            Please leave out passwords, payment details, and private customer
-            data.
-          </p>
-        </div>
-        <div className="field">
-          <Label htmlFor="timing">Preferred timing (optional)</Label>
-          <Input
-            id="timing"
-            name="timing"
-            maxLength={150}
-            placeholder="Any deadline or preferred day?"
-            value={values.timing}
-            onChange={(e) => update("timing", e.target.value)}
-          />
-        </div>
-        <div className="form-honeypot" aria-hidden="true">
-          <label htmlFor="companyWebsite">Leave this field empty</label>
-          <input
-            id="companyWebsite"
-            name="companyWebsite"
-            tabIndex={-1}
-            autoComplete="off"
-          />
-        </div>
-        <input type="hidden" name="source" value={source} />
-        <label className="privacy-check">
-          <input
-            type="checkbox"
-            name="privacy"
-            value="accepted"
-            required
-            // Keep the visitor's selection when React resets the form after an error.
-            defaultChecked={consent}
-            onChange={(e) => setConsent(e.target.checked)}
-          />
-          <span>
-            I’ve read the{" "}
-            <Link href="/privacy" target="_blank">
-              privacy notice
-            </Link>{" "}
-            and understand my details will be used to respond to this request.
-          </span>
-        </label>
-        {error && (
-          <div className="form-error" role="alert">
-            <AlertCircle size={20} aria-hidden="true" />
-            <p>{error}</p>
+          <div className={styles.honeypot} aria-hidden>
+            <label htmlFor="companyWebsite">Leave this field empty</label>
+            <input
+              id="companyWebsite"
+              name="companyWebsite"
+              tabIndex={-1}
+              autoComplete="off"
+            />
           </div>
-        )}
-        <SubmitButton byEmail={!backendAvailable} />
+          <input type="hidden" name="source" value={source} />
+          <label className={styles.consent}>
+            <input
+              type="checkbox"
+              name="privacy"
+              value="accepted"
+              required
+              // React resets uncontrolled fields after a server action, even on a retry.
+              defaultChecked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+            />
+            <span>
+              I’ve read the{" "}
+              <Link href="/privacy" target="_blank">
+                privacy notice
+              </Link>{" "}
+              and agree to be contacted about this request.
+            </span>
+          </label>
+          {error && (
+            <div className={styles.error} role="alert">
+              <AlertCircle size={20} aria-hidden />
+              <p>{error}</p>
+            </div>
+          )}
+          <button type="submit" className="cta" disabled={pending}>
+            {pending
+              ? "Sending…"
+              : backendAvailable
+                ? "Send request"
+                : "Continue in email"}
+            <ArrowRight size={18} aria-hidden />
+          </button>
+        </fieldset>
       </form>
-      <div className="email-fallback">
-        <p>Prefer email{error ? " or need another way to send" : ""}?</p>
-        <a href={emailHref} className="text-link">
-          <Mail size={18} aria-hidden="true" />
-          Email your request
+      <div className={styles.alternatives}>
+        <a href={emailHref}>
+          <Mail size={16} aria-hidden />
+          Open an email draft
         </a>
-        <p className="field-hint">
-          Opens your email app with your message. Review it, then press Send.
-        </p>
         {(error || !backendAvailable) && (
           <>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(emailBody);
-                  setCopyStatus(
-                    "Copied. Paste it into an email to " + site.email,
-                  );
-                } catch {
-                  setCopyStatus(
-                    "Copy your message from the form and email " + site.email,
-                  );
-                }
-              }}
-            >
+            <button type="button" onClick={copyRequest}>
+              <Copy size={16} aria-hidden />
               Copy request text
-            </Button>
-            <p role="status" className="field-hint">
+            </button>
+            <p role="status" className={styles.hint}>
               {copyStatus}
             </p>
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 }

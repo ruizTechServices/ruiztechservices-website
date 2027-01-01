@@ -135,3 +135,10 @@ Fix ESLint errors preventing production build:
 - The replay-safe SQL fixture passed all 16 assertions with the persistent labeled preview inquiry already present, then rolled back its synthetic identities and mutations.
 - All 54 application regressions, typecheck, lint, and production build passed with local test-only AI configuration. Lint retains four unrelated pre-existing warnings.
 - Corrected contributor instructions for the fresh generated inquiry types and the existing verification commands.
+
+## 2026-12-31 — Service redesign and inquiry verification
+
+- Integrated main’s keyboard-focus and narrow-screen fixes with the inquiry branch’s consent retry, access checks and separate legacy service-role binding.
+- Added a four-service catalog, service-specific pages and calls to action, contact prefill, follow-up links, a searchable owner inbox and matching responsive public, customer and admin layouts.
+- Checked all four service journeys and a signed-in follow-up with the isolated browser fixture. Verified the hosted database role fixture with rollback and confirmed one labeled submission through a local production build. Approved membership was added only for the exact confirmed Google owner account.
+- The previous production build used a mismatched public key and returned 401 on Supabase Auth settings. Verify the environment pairing, live login and delivery on the final deployment. See README for unrelated chat, AI and billing maintenance.
