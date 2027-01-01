@@ -3,6 +3,50 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const ts = require("typescript");
 
+function readConfig(input) {
+  const compiled = ts.transpileModule(fs.readFileSync("lib/env.ts", "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  new Function("require", "exports", "process", "console", compiled)(
+    require, exports, { env: input }, { error() {} },
+  );
+  return exports.env;
+}
+
+const website = "https://wvkfwtuobrzwpomvfsbk.supabase.co";
+const publicOptions = {
+  NEXT_PUBLIC_SUPABASE_URL: website,
+  NEXT_PUBLIC_RTS_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test",
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: "legacy-client-key",
+};
+
+test("the website uses its publishable key even with a stale legacy public key", () => {
+  const cfg = readConfig(publicOptions);
+  assert.equal(cfg.NEXT_PUBLIC_SUPABASE_ANON_KEY, "sb_publishable_test");
+  assert.equal(readConfig({ ...publicOptions, NEXT_PUBLIC_SUPABASE_URL: website + "/",
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: undefined }).NEXT_PUBLIC_SUPABASE_ANON_KEY, "sb_publishable_test");
+});
+
+test("other projects and local development retain their own public keys", () => {
+  for (const config of [
+    { ...publicOptions, NEXT_PUBLIC_SUPABASE_URL: "https://other.supabase.co" },
+    { ...publicOptions, NEXT_PUBLIC_RTS_SUPABASE_PUBLISHABLE_KEY: undefined },
+  ]) {
+    assert.equal(readConfig(config).NEXT_PUBLIC_SUPABASE_ANON_KEY, "legacy-client-key");
+  }
+  assert.throws(() => readConfig({ ...publicOptions, NEXT_PUBLIC_SUPABASE_URL: "http://localhost:54321",
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: undefined }), /Invalid environment/);
+});
+
+test("production defaults contain exactly the public website key and no other settings", () => {
+  const entries = fs.readFileSync(".env.production", "utf8").split(/\r?\n/).filter(line => line && !line.startsWith("#"));
+  assert.equal(entries.length, 1);
+  assert.ok(/^NEXT_PUBLIC_RTS_SUPABASE_PUBLISHABLE_KEY=sb_publishable_[A-Za-z0-9_-]+$/.test(entries[0]));
+  assert.throws(() => readConfig({ ...publicOptions, NEXT_PUBLIC_RTS_SUPABASE_PUBLISHABLE_KEY: "sb_secret_test" }),
+    /Invalid environment/);
+});
+
 // Execute the actual OAuth function; only browser and network boundaries are stubbed.
 function oauth({ response, fetchError, oauthError } = {}) {
   const source = ts.transpileModule(

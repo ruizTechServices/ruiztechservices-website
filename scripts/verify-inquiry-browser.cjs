@@ -20,6 +20,8 @@ let privateRequests = 0;
 let rejectInsert = true;
 let origin;
 let identity;
+let useSiteUrl;
+let exchanges = 0;
 
 function signIn(id) {
   const user = { id, email: id + "@example.test", role: "authenticated", user_metadata: { full_name: "Test Customer" } };
@@ -54,12 +56,16 @@ async function provider(req, res) {
           searchParams.get("provider") !== "google" || !searchParams.has("code_challenge")) {
         return send(null, 400);
       }
-      callback.searchParams.set("code", "local-only");
-      res.writeHead(302, { Location: callback.href });
+      // Supabase may use the site's homepage instead of the requested callback.
+      // In that case the application must not rely on a preserved "next" query.
+      const destination = useSiteUrl ? new URL("/", origin) : callback;
+      destination.searchParams.set("code", "local-only");
+      res.writeHead(302, { Location: destination.href });
       return res.end();
     }
     case "/auth/v1/token":
       if (body.auth_code !== "local-only" || !body.code_verifier) return send(null, 400);
+      exchanges++;
       return send(signIn(identity));
     case "/auth/v1/user":
       return user ? send(user) : send(null, 401);
@@ -270,11 +276,15 @@ async function verify(browser) {
   assert.equal(rows.length, requests.length);
 
   // Exercise the real auth redirect, callback session cookie and middleware.
-  async function login(as, path, expected) {
+  async function login(as, path, expected, fallback = false) {
     identity = as;
+    useSiteUrl = fallback;
+    const before = exchanges;
     await visit(path, "document.querySelector('[role=dialog]')?.innerText.includes('Google')");
     await evaluate("[...document.querySelectorAll('[role=dialog] button')].find(b => b.innerText.includes('Google')).click()");
     await waitFor(expected);
+    assert.equal(exchanges, before + 1, "One authorization code exchange per login");
+    assert.equal(await evaluate("location.href"), origin + (as === "owner" ? "/admin" : "/dashboard"));
   }
   async function signOut() {
     await click('header [aria-label="Sign out"]');
@@ -305,7 +315,8 @@ async function verify(browser) {
   console.log("Protected anonymous and customer routes");
 
   const status = "document.querySelector('[aria-label=\"Status for Alex Page\"]')";
-  await login("owner", "/admin", "location.pathname === '/admin' && !!" + status);
+  const ownerPage = "location.pathname === '/admin' && !!" + status;
+  await login("owner", "/admin", ownerPage);
   await layout("inbox");
   const returning = await evaluate(`document.querySelector('article[aria-label="Inquiry from Test Customer"]').innerText`);
   for (const value of ["customer@example.test", "Project follow-up", followUp]) assert.ok(returning.includes(value));
@@ -333,6 +344,14 @@ async function verify(browser) {
   await signOut();
   assert.equal(await evaluate("document.querySelectorAll('article[aria-label^=\"Inquiry from\"]').length"), 0);
   console.log("Verified request details, admin status, search, filters and sign-out in the local fixture");
+
+  const readsBefore = privateRequests;
+  await login("customer", "/dashboard", customerPage, true);
+  assert.equal(privateRequests, readsBefore, "Homepage fallback exposed the inbox to a customer");
+  await signOut();
+  await login("owner", "/admin", ownerPage, true);
+  await signOut();
+  console.log("Verified both roles via /auth/callback and the homepage fallback, with clean final URLs");
 }
 
 async function run() {

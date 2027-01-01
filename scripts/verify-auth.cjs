@@ -156,3 +156,70 @@ test("public requests do not call Supabase", async () => {
   assert.equal(subject.calls(), 0);
   assert.equal(response.cookies.getAll().length, 0);
 });
+
+function route(file, modules) {
+  const source = ts.transpileModule(fs.readFileSync(file, "utf8"), {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+  const output = { exports: {} };
+  new Function("require", "module", "exports", source)(
+    (name) => modules[name] ?? require(name),
+    output,
+    output.exports,
+  );
+  return output.exports;
+}
+
+function callback({ reject = false } = {}) {
+  const codes = [];
+  const { GET } = route("app/auth/callback/route.ts", {
+    "@/lib/supabase/server": {
+      createSupabaseServerClient: async () => ({
+        auth: {
+          async exchangeCodeForSession(code) {
+            codes.push(code);
+            return { error: reject ? { message: "test provider detail" } : null };
+          },
+        },
+      }),
+    },
+  });
+  return { GET, codes };
+}
+
+test("a Site URL return uses the same callback and never trusts a supplied home destination", async () => {
+  const { middleware } = route("middleware.ts", { "@/lib/supabase/middleware": {} });
+  const result = await middleware(request("/?code=sample&next=/admin&extra=ignored"));
+  const url = new URL(result.headers.get("x-middleware-rewrite"));
+  assert.equal(url.pathname, "/auth/callback");
+  assert.deepEqual(Object.fromEntries(url.searchParams), { code: "sample", next: "/dashboard" });
+  const subject = callback();
+  const finish = await subject.GET(new NextRequest(url));
+  assert.deepEqual(subject.codes, ["sample"]);
+  assert.equal(finish.headers.get("location"), "https://www.ruiztechservices.com/dashboard");
+  assert.equal(finish.headers.get("referrer-policy"), "no-referrer");
+  assert.match(finish.headers.get("cache-control"), /no-store/);
+});
+
+test("the regular callback retains a local destination and strips provider details on failure", async () => {
+  const path = "/auth/callback?code=sample&next=" + encodeURIComponent("/admin?filter=new");
+  const response = await callback().GET(request(path));
+  assert.equal(response.headers.get("location"), "https://www.ruiztechservices.com/admin?filter=new");
+  for (const result of [
+    await callback({ reject: true }).GET(request(path)),
+    await callback().GET(request("/auth/callback?error=denied&error_description=private")),
+  ]) {
+    const url = new URL(result.headers.get("location"));
+    assert.equal(url.pathname, "/");
+    assert.equal(url.searchParams.get("auth_error"), "sign_in_failed");
+    assert.doesNotMatch(url.search, /private|provider|sample/);
+  }
+});
+
+test("a callback never redirects a visitor to a different origin", async () => {
+  const result = await callback().GET(request("/auth/callback?code=sample&next=https://example.test"));
+  assert.equal(result.headers.get("location"), "https://www.ruiztechservices.com/");
+});
